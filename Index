@@ -323,6 +323,7 @@
         const done = allItems.filter(i => i.checked).length;
         const unav = allItems.filter(i => i.unav).length;
         const pend = allItems.length - done - unav;
+        const total = done + unav + pend;
 
         summaryHtml += `<div class="list-item-frame">
           <span>${escapeHTML(main)}</span>
@@ -330,6 +331,7 @@
             <span class="stat-badge bg-done">✔ ${done}</span>
             <span class="stat-badge bg-unav">✖ ${unav}</span>
             <span class="stat-badge bg-pend">⏳ ${pend}</span>
+            <span class="stat-badge" style="background:#1e293b;color:#e2e8f0;">📊 ${total}</span>
           </span>
         </div>`;
 
