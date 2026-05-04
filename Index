@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body {
+      background: radial-gradient(circle at top right, #0f172a, #020617);
+      background-attachment: fixed;
+      color: #f1f5f9;
+      font-family: 'Inter', -apple-system, sans-serif;
+      margin: 0; padding: 60px 15px 30px 15px; 
+      display: flex; flex-direction: column; align-items: center;
+    }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+    }
+    
+    /* Standard Checkbox */
+    input[type="checkbox"].check-box {
+      -webkit-appearance: none; appearance: none;
+      width: 20px; height: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px; cursor: pointer;
+      position: relative; display: inline-grid; place-content: center; transition: 0.2s;
+    }
+    input[type="checkbox"].check-box:checked { background: #3b82f6; border-color: #60a5fa; }
+    input[type="checkbox"].check-box::before { content: "✔"; font-size: 14px; color: white; transform: scale(0); transition: 0.1s; }
+    input[type="checkbox"].check-box:checked::before { transform: scale(1); }
+
+    /* Unavailable X Checkbox */
+    input[type="checkbox"].x-box {
+      -webkit-appearance: none; appearance: none;
+      width: 20px; height: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(248, 113, 113, 0.2);
+      border-radius: 6px; cursor: pointer;
+      position: relative; display: inline-grid; place-content: center; transition: 0.2s;
+    }
+    input[type="checkbox"].x-box:checked { background: #ef4444; border-color: #f87171; }
+    input[type="checkbox"].x-box::before { content: "✖"; font-size: 14px; color: white; transform: scale(0); transition: 0.1s; }
+    input[type="checkbox"].x-box:checked::before { transform: scale(1); }
+
+    .container { width: 100%; max-width: 550px; }
+    nav { display: flex; gap: 10px; width: 100%; max-width: 550px; margin-bottom: 30px; }
+    
+    .nav-btn {
+      flex: 1; padding: 12px; cursor: pointer; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+      color: white; text-align: center; font-size: 0.85rem; transition: 0.2s;
+    }
+    .active { background: rgba(59, 130, 246, 0.3); border-color: #3b82f6; }
+
+    .card { padding: 20px; margin-bottom: 20px; }
+    h3 { margin-top: 0; font-size: 1rem; color: #94a3b8; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
+
+    .dash-group { margin-bottom: 15px; }
+    .dash-group-title { color: #60a5fa; font-weight: 700; font-size: 0.9rem; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .dash-group-title::before { content: ""; width: 4px; height: 14px; background: #3b82f6; border-radius: 2px; display: inline-block; }
+    
+    .pending-item-box { 
+      background: rgba(248, 113, 113, 0.08); border: 1px solid rgba(248, 113, 113, 0.15);
+      padding: 10px 15px; border-radius: 10px; margin-bottom: 6px; font-size: 0.85rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .pending-sub-tag { font-size: 10px; opacity: 0.5; text-transform: uppercase; background: rgba(0,0,0,0.2); padding: 2px 6px; border-radius: 4px; }
+
+    .list-item-frame { display: flex; justify-content: space-between; align-items: center; padding: 12px 15px; margin-bottom: 8px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255,255,255,0.08); }
+    .category-banner { padding: 15px; margin-top: 12px; cursor: pointer; font-weight: 600; display: flex; justify-content: space-between; }
+    .sub-section { margin: 15px 0 10px 10px; border-left: 2px solid #3b82f6; padding-left: 15px; }
+    .doc-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: rgba(255,255,255,0.02); margin-top: 6px; border-radius: 8px; }
+    .collapse-box { display: none; }
+    .show { display: block; }
+    
+    .embedded-input-group { display: flex; gap: 8px; margin-top: 12px; }
+    input[type="text"] { flex: 1; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 10px; border-radius: 10px; outline: none; }
+    .edit-input { background: rgba(0,0,0,0.5); border: 1px solid #3b82f6; color: white; padding: 5px; border-radius: 6px; width: 75%; }
+    .glass-btn { background: rgba(59, 130, 246, 0.2); border: 1px solid rgba(59, 130, 246, 0.4); color: white; padding: 10px 15px; border-radius: 10px; cursor: pointer; }
+    .icon-btn { cursor: pointer; opacity: 0.6; padding: 0 5px; }
+    #sync-status { position: fixed; bottom: 10px; right: 10px; font-size: 10px; font-weight: bold; color: #3b82f6; }
+    
+    .stat-badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 20px; margin-left: 5px; }
+    .bg-done { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+    .bg-unav { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .bg-pend { background: rgba(255, 255, 255, 0.1); color: #94a3b8; }
+  </style>
+</head>
+<body>
+
+  <div id="sync-status"></div>
+
+  <nav>
+    <div class="nav-btn active" onclick="showPage('dashboard', this)">DASHBOARD</div>
+    <div class="nav-btn" onclick="showPage('parent', this)">SOURCE COPY</div>
+    <div class="nav-btn" onclick="showPage('tracker', this)">TRACKER</div>
+  </nav>
+
+  <div class="container">
+    <div id="dashboard" class="page">
+      <div class="glass card"><h3>Live Summary</h3><div id="dash-summary"></div></div>
+      <div class="glass card"><h3>Pending Items</h3><div id="dash-pending"></div></div>
+    </div>
+
+    <div id="parent" class="page" style="display:none">
+      <div class="glass card">
+        <h3>Create New Title</h3>
+        <div class="embedded-input-group">
+          <input type="text" id="new-main-title" placeholder="Title Name">
+          <div class="glass-btn" onclick="createTitle()">Save</div>
+        </div>
+      </div>
+      <div id="parent-list"></div>
+    </div>
+
+    <div id="tracker" class="page" style="display:none">
+      <div id="tracker-content"></div>
+    </div>
+  </div>
+
+  <script>
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, function (m) {
+        return {
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[m];
+      });
+    }
+        let db = { categories: {}, tracker: [] };
+    let editingId = null;
+    let openCats = {}; 
+
+    window.onload = () => {
+      google.script.run
+      .withSuccessHandler(data => { 
+        if (data) { db = data; render(); } 
+      })
+      .withFailureHandler(err => {
+        console.error("Load failed:", err);
+        alert("Failed to load data");
+      })
+      .getAppData();
+    };
+
+    function showPage(id, btn) {
+      document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).style.display = 'block';
+      btn.classList.add('active');
+      render();
+    }
+
+    // Server saving mechanism
+    let saveTimer = null;
+
+    function sync() {
+      const status = document.getElementById('sync-status');
+      status.innerText = "☁️ Saving...";
+
+      // Cancel previous pending save
+      if (saveTimer) clearTimeout(saveTimer);
+
+      // Delay save (debounce)
+      saveTimer = setTimeout(() => {
+        google.script.run
+          .withSuccessHandler(() => {
+            status.innerText = "✅ Saved";
+            setTimeout(() => {
+              if (status.innerText === "✅ Saved") status.innerText = "";
+            }, 1500);
+          })
+          .withFailureHandler(err => {
+            console.error(err);
+            status.innerText = "❌ Failed";
+          })
+          .saveData(db);
+      }, 200); // 500ms delay
+    }
+
+    // --- DATA ACTIONS ---
+    function createTitle() {
+      const val = document.getElementById('new-main-title').value;
+      if(val && !db.categories[val]) { 
+        db.categories[val] = []; 
+        document.getElementById('new-main-title').value = ''; 
+        render(); sync(); 
+      }
+    }
+
+    function addSub(main) {
+      const input = document.getElementById(`in-sub-${main.replace(/\s/g,'')}`);
+      if(input.value && !db.categories[main].includes(input.value)) { 
+        db.categories[main].push(input.value); 
+        openCats[main] = true; 
+        input.value = ''; 
+        render(); sync(); 
+      }
+    }
+
+    function deleteMain(m) { 
+      if(confirm(`Delete ${m}?`)) { 
+        delete db.categories[m]; 
+        db.tracker = db.tracker.filter(t => t.main !== m); 
+        render(); sync(); 
+      } 
+    }
+
+    function deleteSub(m, s) { 
+      if(confirm(`Delete ${s}?`)) { 
+        db.categories[m] = db.categories[m].filter(x => x !== s); 
+        db.tracker = db.tracker.filter(t => !(t.main === m && t.sub === s)); 
+        render(); sync(); 
+      } 
+    }
+    
+    function addDoc(main, sub) {
+      const inputId = `in-doc-${main.replace(/\s/g,'')}-${sub.replace(/\s/g,'')}`;
+      const input = document.getElementById(inputId);
+      if(input && input.value.trim() !== '') { 
+        const uniqueId = crypto.randomUUID();
+        db.tracker.push({ id: uniqueId, main: main, sub: sub, name: input.value, checked: false, unav: false }); 
+        input.value = ''; 
+        render(); 
+        sync();
+        setTimeout(() => { const el = document.getElementById(inputId); if(el) el.focus(); }, 50);
+      }
+    }
+
+    // --- CHECKBOX LOGIC (3-State System) ---
+
+    function toggleUnav(id) { 
+      const item = db.tracker.find(x => String(x.id) === String(id)); 
+      if(item) { 
+        item.unav = !item.unav; 
+        if(item.unav) item.checked = false; 
+        sync();
+      } 
+    }
+    function toggleCheck(id) { 
+      const item = db.tracker.find(x => String(x.id) === String(id)); 
+      if(item) { 
+        item.checked = !item.checked; 
+        if(item.checked) item.unav = false; 
+        sync();
+      } 
+    }
+    // --- EDITING LOGIC ---
+    function startEdit(id) {
+      editingId = id;
+      render();
+      setTimeout(() => { 
+        const el = document.getElementById(`edit-doc-${id}`); 
+        if(el) { el.focus(); el.select(); } 
+      }, 50);
+    }
+
+    function saveEdit(id) {
+      const val = document.getElementById(`edit-doc-${id}`).value;
+      const item = db.tracker.find(x => String(x.id) === String(id));
+      if(item && val.trim() !== '') { 
+        item.name = val; 
+        editingId = null; 
+        render(); sync(); 
+      }
+    }
+
+    function deleteDoc(id) { 
+      if(confirm('Delete permanently?')) { 
+        db.tracker = db.tracker.filter(t => String(t.id) !== String(id)); 
+        render(); sync(); 
+      } 
+    }
+
+    function toggleCat(main) { 
+      openCats[main] = !openCats[main]; 
+      render(); 
+    }
+
+    // --- RENDER FUNCTION ---
+    function render() {
+      // Remember scroll position to prevent jumping
+      const scrollPos = window.scrollY;
+
+      // 1. DASHBOARD
+      let summaryHtml = ''; let pendingGroupHtml = '';
+      for(let main in db.categories) {
+        const allItems = db.tracker.filter(t => t.main === main);
+        const done = allItems.filter(i => i.checked).length;
+        const unav = allItems.filter(i => i.unav).length;
+        const pend = allItems.length - done - unav;
+
+        summaryHtml += `<div class="list-item-frame">
+          <span>${escapeHTML(main)}</span>
+          <span>
+            <span class="stat-badge bg-done">✔ ${done}</span>
+            <span class="stat-badge bg-unav">✖ ${unav}</span>
+            <span class="stat-badge bg-pend">⏳ ${pend}</span>
+          </span>
+        </div>`;
+
+        const pendingItems = allItems.filter(i => !i.checked && !i.unav);
+        if(pendingItems.length > 0) {
+          let block = `<div class="dash-group"><div class="dash-group-title">${escapeHTML(main)}</div>`;
+          pendingItems.forEach(p => { 
+            block += `<div class="pending-item-box"><span>${escapeHTML(p.name)}</span><span class="pending-sub-tag">${p.sub}</span></div>`; 
+          });
+          pendingGroupHtml += block + `</div>`;
+        }
+      }
+      document.getElementById('dash-summary').innerHTML = summaryHtml || 'No data.';
+      document.getElementById('dash-pending').innerHTML = pendingGroupHtml || '🎉 All documents processed!';
+
+      // 2. SOURCE COPY (PARENT)
+      const pList = document.getElementById('parent-list');
+      pList.innerHTML = '';
+      for(let m in db.categories) {
+        pList.innerHTML += `<div class="glass card">
+            <div class="list-item-frame">
+              <span style="color:#60a5fa; font-weight:600">${escapeHTML(m)}</span>
+              <span class="icon-btn" onclick='deleteMain(${JSON.stringify(m)})'>🗑️</span>
+            </div>
+            ${db.categories[m].map(s => `
+              <div class="list-item-frame" style="margin-left:15px; font-size:0.9rem">
+                <span>${escapeHTML(s)}</span>
+                <span class="icon-btn" onclick='deleteSub(${JSON.stringify(m)}, ${JSON.stringify(s)})'>🗑️</span>
+              </div>`).join('')}
+            <div class="embedded-input-group">
+              <input type="text" id="in-sub-${m.replace(/\s/g,'')}" placeholder="New Sub">
+              <div class="glass-btn" onclick='addSub(${JSON.stringify(m)})'>+</div>
+            </div>
+          </div>`;
+      }
+
+      // 3. TRACKER
+      const tContent = document.getElementById('tracker-content');
+      tContent.innerHTML = '';
+      for(let main in db.categories) {
+        const isOpen = openCats[main];
+        let section = `<div class="category-banner glass" onclick='toggleCat(${JSON.stringify(main)})'>
+          <span>${escapeHTML(main)}</span><span>${isOpen?'▴':'▾'}</span>
+        </div>
+        <div class="collapse-box ${isOpen?'show':''}">`;
+        
+        db.categories[main].forEach(sub => {
+          section += `<div class="sub-section">
+            <div style="color:#94a3b8; font-size:11px; text-transform:uppercase">${sub}</div>
+            <div class="embedded-input-group">
+              <input type="text" id="in-doc-${main.replace(/\s/g,'')}-${sub.replace(/\s/g,'')}" placeholder="Add doc...">
+              <div class="glass-btn" onclick='addDoc(${JSON.stringify(main)}, ${JSON.stringify(sub)})'>+</div>
+            </div>`;
+          
+          db.tracker.filter(t => t.main === main && t.sub === sub).forEach(d => {
+            const isEditing = editingId === d.id;
+            section += `<div class="doc-row">
+                <div style="display:flex; align-items:center; flex:1; gap:10px">
+                  <input type="checkbox" class="x-box" title="Unavailable" ${d.unav?'checked':''} onchange="toggleUnav('${d.id}')">
+                  <input type="checkbox" class="check-box" title="Done" ${d.checked?'checked':''} onchange="toggleCheck('${d.id}')">
+                  ${isEditing 
+                    ? `<input type="text" class="edit-input" id="edit-doc-${d.id}" value="${escapeHTML(d.name)}" onkeydown="if(event.key==='Enter') saveEdit('${d.id}')">` 
+                    : `<span>${escapeHTML(d.name)}</span>`}
+                </div>
+                <div>
+                  ${isEditing 
+                    ? `<span class="icon-btn" onclick="saveEdit('${d.id}')">💾</span>` 
+                    : `<span class="icon-btn" onclick="startEdit('${d.id}')">✏️</span>`}
+                  <span class="icon-btn" onclick="deleteDoc('${d.id}')">🗑️</span>
+                </div>
+              </div>`;
+          });
+          section += `</div>`;
+        });
+        tContent.innerHTML += section + `</div>`;
+      }
+
+      // Restore scroll position after reconstructing the lists
+      window.scrollTo(0, scrollPos);
+    }
+  </script>
+</body>
+</html>
